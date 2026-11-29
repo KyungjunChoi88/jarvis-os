@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTE 템플릿 암기 연습</title>
+<style>
+:root{--ink:#16243a;--muted:#64748b;--line:#dce4ee;--blue:#3157d5;--pale:#f3f6fb;--green:#168454;--red:#c53d50;--amber:#a66309}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:32px auto;padding:0 18px 48px}.top{margin-bottom:22px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--blue)}h1{font-size:30px;margin:4px 0}.sub{color:var(--muted);margin:0}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 6px 20px #1d35570a}.tabs,.modes{display:flex;gap:8px;flex-wrap:wrap}.tab,.mode,.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:10px;font-weight:700;cursor:pointer}.tab.active,.mode.active{background:var(--blue);border-color:var(--blue);color:#fff}.tab{flex:1;min-width:140px}.label{display:block;font-size:14px;font-weight:750;margin:18px 0 7px}.hint{font-size:13px;color:var(--muted);margin:5px 0 0}textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:13px 14px;font:15px/1.7 inherit;color:var(--ink);background:#fff}textarea:focus{outline:3px solid #3157d522;border-color:var(--blue)}#template{min-height:120px}#answer{min-height:185px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover,.tab:hover,.mode:hover{filter:brightness(.97)}.status{color:var(--muted);font-size:13px;margin-left:auto}.modebox{display:none}.modebox.active{display:block}.readbox{border:1px solid var(--line);background:var(--pale);border-radius:12px;padding:18px;white-space:pre-wrap;min-height:70px}.result{display:none;margin-top:18px}.result.show{display:block}.score{font-weight:800;margin-bottom:10px}.legend{font-size:12px;color:var(--muted);margin-bottom:10px}.tokenline{line-height:2.2}.tok{padding:3px 4px;border-radius:5px;margin-right:2px}.tok.ok{background:#e7f6ee;color:#146a45}.tok.miss{background:#fde9ec;color:#a42f42;text-decoration:line-through}.tok.wrong{background:#fff0d8;color:#8b5400}.tok.extra{background:#fde9ec;color:#a42f42}.issue{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.okmsg{color:var(--green);font-weight:700}.small{font-size:13px;color:var(--muted)}.stepbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}.stepbar select,.stepbar input[type=number]{padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}.memorizePrompt{font-weight:800;margin:0 0 10px}.hintText{color:var(--amber);font-family:ui-monospace,monospace;letter-spacing:.08em}.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+@media(max-width:600px){.wrap{margin:20px auto}.card{padding:17px}h1{font-size:25px}.status{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <nav aria-label="PTE 메뉴"><a href="/pte/essay">← Essay 키워드 학습</a></nav>
+ <header class="top"><div class="eyebrow">PTE STUDY TOOL</div><h1>템플릿 암기 연습</h1><p class="sub">직접 등록한 에세이·SST 템플릿을 타이핑하고, 빠진 단어와 철자를 확인하세요.</p></header>
+ <nav class="tabs" aria-label="템플릿 종류"><button class="tab active" data-kind="essay">에세이 템플릿</button><button class="tab" data-kind="sst">SST 템플릿</button></nav>
+ <section class="card">
+  <label class="label" id="templateLabel" for="template">에세이 템플릿 등록</label>
+  <textarea id="template" placeholder="외울 템플릿을 여기에 붙여 넣으세요."></textarea>
+  <p class="hint">템플릿은 이 브라우저에 자동 저장됩니다. 에세이와 SST를 각각 따로 저장해요.</p>
+  <div class="row"><button class="btn primary" id="saveTemplate">템플릿 저장</button><span class="status" id="saveStatus">아직 템플릿을 등록하지 않았어요.</span></div>
+ </section>
+ <section class="card">
+  <div class="modes"><button class="mode active" data-mode="type">전체 타이핑 체크</button><button class="mode" data-mode="memorize">단계별 암기</button></div>
+  <div class="modebox active" id="typeMode">
+   <label class="label" for="answer">기억나는 대로 입력하세요</label>
+   <textarea id="answer" placeholder="위 템플릿을 보지 않고 여기에 입력하세요."></textarea>
+   <div class="row"><button class="btn primary" id="check">체킹하기</button><button class="btn" id="clearAnswer">입력 지우기</button><span class="status">대소문자와 문장부호는 채점하지 않고, 단어 순서와 철자를 확인합니다.</span></div>
+   <div class="result" id="result"></div>
+  </div>
+  <div class="modebox" id="memorizeMode">
+   <p class="small">처음에는 한 문장씩 보고 읽은 뒤 가려서 입력해 보세요. 익숙해지면 가리는 비율을 높이고 첫 글자 힌트를 줄이세요.</p>
+   <div class="stepbar"><label for="hideLevel"><b>가리기</b></label><select id="hideLevel"><option value="0">전체 보기</option><option value="25">단어 25%</option><option value="50">단어 50%</option><option value="75">단어 75%</option><option value="100">전체 가리기</option></select><button class="btn" id="toggleHint">첫 글자 힌트: 켬</button><button class="btn" id="prevSentence">이전 문장</button><button class="btn" id="nextSentence">다음 문장</button><span class="status" id="sentenceCount"></span></div>
+   <p class="memorizePrompt" id="memorizePrompt">먼저 템플릿을 등록하세요.</p><div class="readbox" id="maskedText">템플릿 문장이 여기에 표시됩니다.</div>
+   <label class="label" for="sentenceAnswer">선택한 문장을 입력해 보세요</label><textarea id="sentenceAnswer" placeholder="기억나는 문장을 입력하세요."></textarea>
+   <div class="row"><button class="btn primary" id="checkSentence">문장 확인</button><button class="btn" id="revealSentence">정답 보기</button><span class="status" id="memoryStatus"></span></div><div class="result" id="sentenceResult"></div>
+  </div>
+ </section>
+ <p class="foot">진행 상황과 템플릿은 현재 브라우저에만 저장됩니다.</p>
+</main>
+<script>
+const keys={essay:'pte-template-essay-v1',sst:'pte-template-sst-v1'};
+const defaults={
+sst:'The controversial topic concerning 00 and 00 never fails to attract 00 and 00. There has been a heated debate on whether 00 and 00 can provide benefits to our society or not. In this speech, I shall elaborate on my point of view by analysing 00 before deducing a proper conclusion.',
+essay:'With the rise of urbanization and technology development across the world, 00 has become the subject of heated debate. While it is possible to claim that 00 provides various benefits such as 00, others maintain that the substantial side effects of 00 spark off the controversy of this trend over the past years. In this essay, I shall elaborate on my point of view with my experience before deducing a proper conclusion.\n\nFirst of all, it is acknowledged that 00 provides a number of merits. For example, 00 has contributed to the advancement of the subject such as culture and a human lifestyle in many ways. It can be argued that 00 is beneficial for the young generation as well as adults.\n\nOn the other hand, those who argued for 00 have a different perspective and demonstrate that it can actually have a negative impact on 00. Moreover, there are many concerns such as 00 and those can be a significant factor to be considered.\n\nTo sum up, considering what has been discussed above, it is my opinion that far-reaching positive effects far outweigh the negative effects. Therefore, I strongly recommend keeping this trend and societies can take conscious steps to mitigate these problems.'
+};
+let kind='essay',showHint=true,sentenceIndex=0;
+const $=id=>document.getElementById(id), template=$('template'), answer=$('answer');
+function countWords(s){return tokens(s).length}
+function updateTemplateLabel(){const name=kind==='essay'?'에세이':'SST';$('templateLabel').textContent=`${name} 템플릿 등록 · 총 ${countWords(template.value)}단어`}
+function loadTemplate(){const saved=localStorage.getItem(keys[kind]);template.value=saved===null?defaults[kind]:saved;if(saved===null)localStorage.setItem(keys[kind],template.value);updateTemplateLabel();$('saveStatus').textContent=`${countWords(template.value)}단어 · 저장되어 있어요.`;clearResults();renderSentence()}
+function saveTemplate(){localStorage.setItem(keys[kind],template.value.trim());$('saveStatus').textContent=template.value.trim()?`${countWords(template.value)}단어 · 저장했어요.`:'내용이 비어 있어요.';updateTemplateLabel();sentenceIndex=0;renderSentence()}
+function tokens(s){return (s.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[])}
+function align(ref,typed){const a=tokens(ref),b=tokens(typed),n=a.length,m=b.length,dp=Array.from({length:n+1},()=>Array(m+1).fill(0));for(let i=0;i<=n;i++)dp[i][0]=i;for(let j=0;j<=m;j++)dp[0][j]=j;for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1].toLowerCase()===b[j-1].toLowerCase()?0:1));let i=n,j=m,out=[];while(i||j){if(i&&j&&dp[i][j]===dp[i-1][j-1]+(a[i-1].toLowerCase()===b[j-1].toLowerCase()?0:1)){out.push({type:a[i-1].toLowerCase()===b[j-1].toLowerCase()?'ok':'wrong',expected:a[--i],typed:b[--j]})}else if(i&&dp[i][j]===dp[i-1][j]+1)out.push({type:'miss',expected:a[--i]});else out.push({type:'extra',typed:b[--j]})}return out.reverse()}
+function showCheck(ref,typed,target){const el=$(target);el.className='result show';if(!ref.trim()){el.innerHTML='<p class="issue">먼저 템플릿을 등록하고 저장해 주세요.</p>';return}if(!typed.trim()){el.innerHTML='<p class="issue">입력한 내용이 없어요. 기억나는 부분부터 적어 보세요.</p>';return}const aligned=align(ref,typed),wrong=aligned.filter(x=>x.type==='wrong').length,miss=aligned.filter(x=>x.type==='miss').length,extra=aligned.filter(x=>x.type==='extra').length,total=tokens(ref).length,correct=Math.max(0,total-wrong-miss),pct=Math.round(correct/Math.max(total,1)*100);let html=`<div class="score">단어 일치도 ${pct}% <span class="small">(${correct}/${total}개 단어 일치)</span></div><div class="legend">초록: 일치 · 노랑: 철자/단어 오류 · 빨강: 빠진 단어 또는 추가 입력</div><div class="tokenline">`;for(const x of aligned){if(x.type==='ok')html+=`<span class="tok ok">${esc(x.expected)}</span>`;if(x.type==='wrong')html+=`<span class="tok wrong" title="입력: ${esc(x.typed)}">${esc(x.expected)} ← ${esc(x.typed)}</span>`;if(x.type==='miss')html+=`<span class="tok miss">${esc(x.expected)}</span>`;if(x.type==='extra')html+=`<span class="tok extra">+${esc(x.typed)}</span>`}html+='</div>';if(!wrong&&!miss&&!extra)html+='<p class="okmsg">완벽해요. 템플릿을 정확히 입력했습니다!</p>';else{html+='<div style="margin-top:10px">';if(wrong)html+=`<div class="issue">철자 또는 다른 단어 ${wrong}개: 노란색 표시에서 정답과 입력을 비교하세요.</div>`;if(miss)html+=`<div class="issue">빠진 단어 ${miss}개: 빨간 취소선 단어를 확인하세요.</div>`;if(extra)html+=`<div class="issue">추가 입력 ${extra}개: + 표시 단어가 기준 템플릿에 없어요.</div>`;html+='</div>'}el.innerHTML=html}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sentences(){return (template.value.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(Boolean)}
+function renderSentence(){const ss=sentences();if(!ss.length){$('memorizePrompt').textContent='먼저 템플릿을 등록하세요.';$('maskedText').textContent='템플릿 문장이 여기에 표시됩니다.';$('sentenceCount').textContent='';return}sentenceIndex=Math.max(0,Math.min(sentenceIndex,ss.length-1));const s=ss[sentenceIndex],words=tokens(s),level=+$('hideLevel').value,hideCount=Math.ceil(words.length*level/100);let wi=0,masked=s.replace(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g,w=>{const hide=wi++<hideCount;return hide?(showHint?w[0]+'·'.repeat(Math.max(1,w.length-1)):'_'.repeat(w.length)):w});$('memorizePrompt').textContent=`문장 ${sentenceIndex+1} / ${ss.length}`;$('maskedText').textContent=masked;$('sentenceCount').textContent=`${sentenceIndex+1} / ${ss.length}`;$('memoryStatus').textContent=`현재 ${level}% 가리기`}
+function clearResults(){['result','sentenceResult'].forEach(id=>$(id).className='result')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));loadTemplate()});
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.modebox').forEach(x=>x.classList.toggle('active',x.id===(b.dataset.mode==='type'?'typeMode':'memorizeMode')));if(b.dataset.mode==='memorize')renderSentence()});
+$('saveTemplate').onclick=saveTemplate;$('check').onclick=()=>showCheck(template.value,answer.value,'result');$('clearAnswer').onclick=()=>{answer.value='';$('result').className='result'};
+$('hideLevel').onchange=renderSentence;$('toggleHint').onclick=()=>{showHint=!showHint;$('toggleHint').textContent='첫 글자 힌트: '+(showHint?'켬':'끔');renderSentence()};$('prevSentence').onclick=()=>{sentenceIndex--;renderSentence()};$('nextSentence').onclick=()=>{sentenceIndex++;renderSentence()};$('checkSentence').onclick=()=>showCheck(sentences()[sentenceIndex]||'', $('sentenceAnswer').value,'sentenceResult');$('revealSentence').onclick=()=>{$('hideLevel').value='0';renderSentence()};template.addEventListener('input',()=>{sentenceIndex=0;renderSentence()});
+template.addEventListener('input',()=>{sentenceIndex=0;updateTemplateLabel();$('saveStatus').textContent=`현재 ${countWords(template.value)}단어 · 저장 버튼을 누르면 반영됩니다.`;renderSentence()});
+loadTemplate();
+</script>
+</body>
+</html>
