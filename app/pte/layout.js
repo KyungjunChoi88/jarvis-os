@@ -15,6 +15,7 @@ export default function PteLayout({ children }) {
         <a href="/pte/di.html" style={link}>DI 연습</a>
         <a href="/pte/vocabulary" style={link}>📚 내 단어장</a>
         <a href="/pte/essay" style={link}>Essay</a>
+        <a href="/pte/template-memory-trainer.html" style={link}>템플릿 학습</a>
       </nav>
       {children}
     </>
