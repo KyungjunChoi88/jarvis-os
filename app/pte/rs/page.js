@@ -2590,7 +2590,7 @@ const css = `
 export default function RsPage() {
   const [audioFiles, setAudioFiles] = useState({});
   const [selectedSet, setSelectedSet] = useState(1);
-  const [status, setStatus] = useState("음원 폴더를 한 번 불러오면 이 브라우저에 저장됩니다.");
+  const [status, setStatus] = useState("온라인 음원 저장소를 확인하는 중입니다.");
   const [phase, setPhase] = useState("20문항을 선택하고 녹음을 시작하세요.");
   const [isRecording, setIsRecording] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -2614,6 +2614,20 @@ export default function RsPage() {
   const sourceUrlRef = useRef("");
   const runRef = useRef(false);
   const setQuestions = useMemo(() => ITEMS.filter((item) => item.file === selectedSet).sort((a, b) => a.seq - b.seq), [selectedSet]);
+
+  async function refreshSourceFiles() {
+    try {
+      const response = await fetch("/api/rs-source?collection=rs-all-24-1", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "온라인 음원 목록을 불러오지 못했습니다.");
+      const map = Object.fromEntries((data.files || []).map((file) => [file, { file, name: `RS all 24 1 - ${file}.mp3` }]));
+      setAudioFiles(map);
+      const count = Object.keys(map).length;
+      setStatus(count === 25 ? "25개 음원이 온라인 저장소에 준비됐습니다. 다른 기기에서도 재생할 수 있습니다." : `${count}/25개 음원이 온라인 저장소에 있습니다. 음원 폴더를 업로드해 주세요.`);
+    } catch (error) {
+      setStatus(error.message || "Google 로그인 후 온라인 음원을 불러올 수 있습니다.");
+    }
+  }
 
   async function refreshRecordings() {
     try {
@@ -2651,12 +2665,7 @@ export default function RsPage() {
 
   useEffect(() => {
     refreshRecordings();
-    readAllAudio().then((records) => {
-      const map = Object.fromEntries(records.map((record) => [record.file, record]));
-      setAudioFiles(map);
-      if (records.length === 25) setStatus("25개 음원을 이 브라우저에서 사용할 수 있습니다.");
-      else if (records.length) setStatus(`${records.length}/25개 음원이 저장되어 있습니다. 폴더를 다시 선택해 나머지도 불러오세요.`);
-    }).catch(() => setStatus("이 브라우저에서 음원을 불러오지 못했습니다. 음원 폴더를 다시 선택해 주세요."));
+    refreshSourceFiles();
     return () => {
       runRef.current = false;
       if (audioRef.current) audioRef.current.pause();
@@ -2681,12 +2690,21 @@ export default function RsPage() {
       return;
     }
     try {
-      await saveAudioFiles(records);
-      const all = await readAllAudio();
-      setAudioFiles(Object.fromEntries(all.map((record) => [record.file, record])));
-      setStatus(`${all.length}/25개 음원을 브라우저에 저장했습니다. 이 음원은 이 기기에서만 보관됩니다.`);
+      let uploaded = 0;
+      for (const record of records.sort((a, b) => a.file - b.file)) {
+        const response = await fetch("/api/rs-source", {
+          method: "POST",
+          headers: { "Content-Type": "audio/mpeg", "x-rs-collection": "rs-all-24-1", "x-rs-file": String(record.file) },
+          body: record.blob
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `음원 ${record.file}번 업로드에 실패했습니다.`);
+        uploaded += 1;
+        setStatus(`${uploaded}/${records.length}개 음원을 온라인 저장소에 업로드했습니다.`);
+      }
+      await refreshSourceFiles();
     } catch (error) {
-      setStatus(`음원 저장 실패: ${error.message || "브라우저 저장 공간을 확인해 주세요."}`);
+      setStatus(`온라인 음원 업로드 실패: ${error.message || "로그인 상태와 인터넷 연결을 확인해 주세요."}`);
     }
     event.target.value = "";
   }
@@ -2804,7 +2822,7 @@ export default function RsPage() {
       recorderRef.current = recorder;
       recorder.start(1000);
       if (sourceUrlRef.current) URL.revokeObjectURL(sourceUrlRef.current);
-      sourceUrlRef.current = URL.createObjectURL(audioFiles[selectedSet].blob);
+      sourceUrlRef.current = `/api/rs-source?collection=rs-all-24-1&file=${selectedSet}`;
       audio.src = sourceUrlRef.current;
       audio.currentTime = 0;
       audio.onended = () => {
@@ -2839,8 +2857,8 @@ export default function RsPage() {
 
   return <main className="rs-shell"><style>{css}</style>
     <header className="rs-top"><div><a className="rs-back" href="/">← Jarvis 홈</a><h1>Repeat Sentence</h1><p className="rs-sub">문제 음원과 답변을 한 번에 녹음해 세트별 MP3로 복습합니다.</p></div><span className="rs-badge">500문항 · 25세트</span></header>
-    <section className="rs-card"><div className="rs-title"><div><h2>음원 준비</h2><p>첫 사용 때 RS 음원 폴더를 한 번 선택하세요. MP3 25개는 이 브라우저에만 저장됩니다.</p></div><span className={`rs-status ${Object.keys(audioFiles).length === 25 ? "ready" : ""}`}>{status}</span></div>
-      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple webkitdirectory="" directory="" onChange={importFolder} aria-label="RS 음원 폴더 선택"/><span className="rs-small">폴더 안의 “RS all 24 1 - 번호.mp3” 파일을 찾아 자동 연결합니다.</span></div>
+    <section className="rs-card"><div className="rs-title"><div><h2>음원 준비</h2><p>원본 MP3 25개를 비공개 온라인 저장소에 올리면 로그인한 다른 기기에서도 재생할 수 있습니다.</p></div><span className={`rs-status ${Object.keys(audioFiles).length === 25 ? "ready" : ""}`}>{status}</span></div>
+      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple webkitdirectory="" directory="" onChange={importFolder} aria-label="RS 음원 폴더 선택"/><span className="rs-small">“RS all 24 1 - 번호.mp3” 형식의 파일이 들어 있는 폴더를 선택해 업로드하세요. 로그인한 계정에서만 재생됩니다.</span></div>
     </section>
     <section className="rs-card"><div className="rs-title"><div><h2>세트 선택</h2><p>한 번 녹음하면 선택한 20문항 전체가 하나의 MP3가 됩니다.</p></div><span className="rs-badge">세트 {selectedSet} · {setQuestions.length}문항</span></div>
       <div className="rs-grid">{SETS.map((number) => <button key={number} type="button" className={`rs-set ${number === selectedSet ? "selected" : ""}`} onClick={() => selectSet(number)} disabled={isRecording}>세트 {number}<small>{audioFiles[number] ? "음원 준비됨" : "음원 없음"}</small></button>)}</div>
@@ -2853,6 +2871,6 @@ export default function RsPage() {
       {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl.startsWith("/api/") ? `${resultUrl}&download=1` : resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">{isUploading ? "비공개 웹 저장소에 업로드 중입니다…" : recordingsStatus}</p><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "정답 목록 숨기기" : "20문항 정답 보기"}</button>{showAnswers && <div className="rs-list">{setQuestions.map((item) => <div className="rs-item" key={`${item.file}-${item.seq}`}><b>{item.seq}.</b>{item.text}</div>)}</div>}</div>}
     </section>
     <section className="rs-card"><div className="rs-title"><div><h2>웹에 저장된 녹음</h2><p>같은 Google 계정으로 로그인하면 다른 기기에서도 재생할 수 있습니다.</p></div><button type="button" className="rs-button" onClick={refreshRecordings}>목록 새로고침</button></div><p className="rs-note">{recordingsStatus}</p>{recordingsStatus.includes("Google 로그인") && <a className="rs-button" href="/api/auth/signin?callbackUrl=%2Fpte%2Frs" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Google 로그인</a>}{recordings.length === 0 ? <p className="rs-note">아직 저장된 녹음이 없습니다.</p> : <div className="rs-list">{recordings.map((entry) => <div className="rs-item" key={entry.id}><div className="rs-title"><b>세트 {entry.set} · {displayDate(entry.date)}</b><button type="button" className="rs-button" onClick={() => deleteRecording(entry.id)}>삭제</button></div><audio className="rs-player" controls preload="none" src={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}`} /><div className="rs-row"><a className="rs-button" href={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}&download=1`} download={`RS_${String(entry.set).padStart(2, "0")}_${displayDate(entry.date)}.mp3`} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a><span className="rs-small">{entry.size ? `${(entry.size / 1024 / 1024).toFixed(2)} MB` : ""}</span></div></div>)}</div>}</section>
-    <p className="rs-note">헤드셋 사용을 권장합니다. 원본 연습 음원은 이 기기의 브라우저에 보관하고, 녹음 MP3는 Google 로그인 계정별 비공개 웹 저장소에 저장합니다.</p>
+    <p className="rs-note">헤드셋 사용을 권장합니다. 원본 음원과 녹음 MP3는 모두 비공개 온라인 저장소에 저장되며, Google 로그인 후 다른 기기에서도 사용할 수 있습니다.</p>
   </main>;
 }
