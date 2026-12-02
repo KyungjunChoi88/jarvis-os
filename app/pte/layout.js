@@ -11,6 +11,7 @@ export default function PteLayout({ children }) {
         <a href="/" style={link}>← JARVIS</a>
         <a href="/pte/wfd" style={link}>WFD 연습</a>
         <a href="/pte/ra.html" style={link}>RA 연습</a>
+        <a href="/pte/rs" style={link}>RS 연습</a>
         <a href="/pte/sgd" style={link}>SGD 암기</a>
         <a href="/pte/di.html" style={link}>DI 연습</a>
         <a href="/pte/vocabulary" style={link}>📚 내 단어장</a>
