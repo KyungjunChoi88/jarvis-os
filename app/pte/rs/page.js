@@ -2596,6 +2596,9 @@ export default function RsPage() {
   const [progress, setProgress] = useState(0);
   const [resultUrl, setResultUrl] = useState("");
   const [resultName, setResultName] = useState("");
+  const [recordings, setRecordings] = useState([]);
+  const [recordingsStatus, setRecordingsStatus] = useState("서버 녹음 목록을 확인하는 중입니다.");
+  const [isUploading, setIsUploading] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
   const inputRef = useRef(null);
   const audioRef = useRef(null);
@@ -2612,7 +2615,42 @@ export default function RsPage() {
   const runRef = useRef(false);
   const setQuestions = useMemo(() => ITEMS.filter((item) => item.file === selectedSet).sort((a, b) => a.seq - b.seq), [selectedSet]);
 
+  async function refreshRecordings() {
+    try {
+      const response = await fetch("/api/rs-recordings", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "웹 저장소에 연결하지 못했습니다.");
+      setRecordings(data.entries || []);
+      setRecordingsStatus("Google 계정의 비공개 웹 저장소에 연결됐습니다.");
+    } catch (error) {
+      setRecordingsStatus(error.message || "Google 로그인 후 웹 녹음을 사용할 수 있습니다.");
+    }
+  }
+
+  async function deleteRecording(id) {
+    if (!window.confirm("이 RS 녹음을 웹 저장소에서 삭제할까요? 삭제한 파일은 복구할 수 없습니다.")) return;
+    try {
+      const response = await fetch("/api/rs-recordings", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "삭제하지 못했습니다.");
+      setRecordings((current) => current.filter((entry) => entry.id !== id));
+      setRecordingsStatus("녹음을 웹 저장소에서 삭제했습니다.");
+    } catch (error) {
+      setRecordingsStatus(error.message || "삭제하지 못했습니다.");
+    }
+  }
+
+  function displayDate(value) {
+    const match = String(value || "").match(/^(\d{4})(\d{2})(\d{2})$/);
+    return match ? `${match[1]}-${match[2]}-${match[3]}` : value || "날짜 미상";
+  }
+
   useEffect(() => {
+    refreshRecordings();
     readAllAudio().then((records) => {
       const map = Object.fromEntries(records.map((record) => [record.file, record]));
       setAudioFiles(map);
@@ -2625,7 +2663,7 @@ export default function RsPage() {
       if (micRef.current) micRef.current.getTracks().forEach((track) => track.stop());
       if (contextRef.current) contextRef.current.close().catch(() => {});
       if (sourceUrlRef.current) URL.revokeObjectURL(sourceUrlRef.current);
-      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
     };
   }, []);
 
@@ -2672,7 +2710,7 @@ export default function RsPage() {
       return;
     }
     try {
-      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
       setResultUrl("");
       setResultName("");
       setProgress(0);
@@ -2712,16 +2750,40 @@ export default function RsPage() {
       const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
       const recorder = new MediaRecorder(mix.stream, mimeType ? { mimeType } : undefined);
       const chunks = [];
+      const recordingSet = selectedSet;
       recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       recorder.onstop = async () => {
         try {
           const mixedBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
           const mp3 = await encodeMp3(mixedBlob);
           const url = URL.createObjectURL(mp3);
-          const name = `RS_${String(selectedSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
+          const name = `RS_${String(recordingSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
           setResultUrl(url);
           setResultName(name);
-          setPhase("완료 · 문제 음원과 내 답변이 함께 담긴 MP3입니다.");
+          setIsUploading(true);
+          setRecordingsStatus("MP3를 Google 계정의 비공개 웹 저장소에 올리는 중입니다.");
+          setPhase("20문항 녹음 완료 · 웹 저장 중입니다…");
+          try {
+            const upload = await fetch("/api/rs-recordings", {
+              method: "POST",
+              headers: { "Content-Type": "audio/mpeg", "x-rs-set": String(recordingSet) },
+              body: mp3
+            });
+            const payload = await upload.json().catch(() => ({}));
+            if (!upload.ok) throw new Error(payload.error || "서버 저장에 실패했습니다.");
+            const entry = payload.recording;
+            const remoteUrl = `/api/rs-recordings?id=${encodeURIComponent(entry.id)}`;
+            setResultUrl(remoteUrl);
+            setRecordings((current) => [entry, ...current.filter((item) => item.id !== entry.id)]);
+            setRecordingsStatus("녹음 MP3가 계정의 비공개 웹 저장소에 저장됐습니다.");
+            setPhase("저장 완료 · 다른 기기에서도 Google 로그인 후 들을 수 있습니다.");
+            URL.revokeObjectURL(url);
+          } catch (error) {
+            setRecordingsStatus(error.message || "웹 저장에 실패했습니다.");
+            setPhase("녹음은 완료됐지만 웹 저장에 실패했습니다. MP3를 다운로드해 주세요.");
+          } finally {
+            setIsUploading(false);
+          }
         } catch (error) {
           setPhase(`MP3 변환 실패: ${error.message || "녹음은 브라우저 형식으로 완료되었습니다."}`);
         } finally {
@@ -2788,8 +2850,9 @@ export default function RsPage() {
       <div className="rs-row">{!isRecording ? <button type="button" className="rs-button primary" onClick={startSession} disabled={!audioFiles[selectedSet]}>세트 {selectedSet} 녹음 시작</button> : <button type="button" className="rs-button stop" onClick={stopAndFinish}>녹음 종료하고 저장</button>}
         <span className="rs-small">완료 후 파일에는 읽어주는 음원과 내 답변이 함께 담깁니다.</span></div>
       <audio ref={audioRef} className="rs-player" controls hidden />
-      {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">재생하면 문제 음원을 들은 뒤 답변한 내용이 이어집니다. MP3 파일은 다운로드해 보관할 수 있습니다.</p><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "정답 목록 숨기기" : "20문항 정답 보기"}</button>{showAnswers && <div className="rs-list">{setQuestions.map((item) => <div className="rs-item" key={`${item.file}-${item.seq}`}><b>{item.seq}.</b>{item.text}</div>)}</div>}</div>}
+      {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl.startsWith("/api/") ? `${resultUrl}&download=1` : resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">{isUploading ? "비공개 웹 저장소에 업로드 중입니다…" : recordingsStatus}</p><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "정답 목록 숨기기" : "20문항 정답 보기"}</button>{showAnswers && <div className="rs-list">{setQuestions.map((item) => <div className="rs-item" key={`${item.file}-${item.seq}`}><b>{item.seq}.</b>{item.text}</div>)}</div>}</div>}
     </section>
-    <p className="rs-note">헤드셋 사용을 권장합니다. 음원 파일과 녹음은 업로드하지 않고 현재 브라우저에서 처리합니다. 음원은 이 기기의 브라우저 저장소에 남고, 녹음 결과는 다운로드하기 전까지 페이지에만 표시됩니다.</p>
+    <section className="rs-card"><div className="rs-title"><div><h2>웹에 저장된 녹음</h2><p>같은 Google 계정으로 로그인하면 다른 기기에서도 재생할 수 있습니다.</p></div><button type="button" className="rs-button" onClick={refreshRecordings}>목록 새로고침</button></div><p className="rs-note">{recordingsStatus}</p>{recordings.length === 0 ? <p className="rs-note">아직 저장된 녹음이 없거나 Google 로그인이 필요합니다.</p> : <div className="rs-list">{recordings.map((entry) => <div className="rs-item" key={entry.id}><div className="rs-title"><b>세트 {entry.set} · {displayDate(entry.date)}</b><button type="button" className="rs-button" onClick={() => deleteRecording(entry.id)}>삭제</button></div><audio className="rs-player" controls preload="none" src={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}`} /><div className="rs-row"><a className="rs-button" href={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}&download=1`} download={`RS_${String(entry.set).padStart(2, "0")}_${displayDate(entry.date)}.mp3`} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a><span className="rs-small">{entry.size ? `${(entry.size / 1024 / 1024).toFixed(2)} MB` : ""}</span></div></div>)}</div>}</section>
+    <p className="rs-note">헤드셋 사용을 권장합니다. 원본 연습 음원은 이 기기의 브라우저에 보관하고, 녹음 MP3는 Google 로그인 계정별 비공개 웹 저장소에 저장합니다.</p>
   </main>;
 }
