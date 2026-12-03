@@ -2693,7 +2693,7 @@ export default function RsPage() {
     const files = Array.from(event.target.files || []);
     const records = [];
     for (const file of files) {
-      const match = file.name.match(/(?:-|\\s)(\\d+)\\.mp3$/i);
+      const match = file.name.match(/(?:-|\s)(\d+)\.mp3$/i);
       if (!match) continue;
       const fileNumber = Number(match[1]);
       if (fileNumber >= 1 && fileNumber <= activeVersion.fileCount) records.push({ id: `set-${fileNumber}`, file: fileNumber, name: file.name, blob: file });
