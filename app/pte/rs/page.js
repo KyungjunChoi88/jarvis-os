@@ -2632,7 +2632,7 @@ export default function RsPage() {
       const map = Object.fromEntries((data.files || []).map((file) => [file, { file, name: `${config.audioPrefix}${file}.mp3` }]));
       setAudioFiles(map);
       const count = Object.keys(map).length;
-      setStatus(count === config.fileCount ? `${config.fileCount}개 음원이 준비됐습니다. 다른 기기에서도 재생할 수 있습니다.` : `${count}/${config.fileCount}개 음원이 있습니다. 버전 ${version} 음원 폴더를 업로드해 주세요.`);
+      setStatus(count === config.fileCount ? `${config.fileCount}개 음원이 준비됐습니다. 다른 기기에서도 재생할 수 있습니다.` : `${count}/${config.fileCount}개 음원이 있습니다. 버전 ${version} MP3 파일을 선택해 업로드해 주세요.`);
     } catch (error) {
       setStatus(error.message || "Google 로그인 후 온라인 음원을 불러올 수 있습니다.");
     }
@@ -2699,7 +2699,7 @@ export default function RsPage() {
       if (fileNumber >= 1 && fileNumber <= activeVersion.fileCount) records.push({ id: `set-${fileNumber}`, file: fileNumber, name: file.name, blob: file });
     }
     if (!records.length) {
-      setStatus(`버전 ${selectedVersion} 폴더에서 번호가 있는 MP3 파일을 찾지 못했습니다.`);
+      setStatus(`선택한 파일에서 버전 ${selectedVersion}의 번호가 있는 MP3를 찾지 못했습니다.`);
       return;
     }
     try {
@@ -2881,7 +2881,7 @@ export default function RsPage() {
   return <main className="rs-shell"><style>{css}</style>
     <header className="rs-top"><div><a className="rs-back" href="/">← Jarvis 홈</a><h1>Repeat Sentence</h1><p className="rs-sub">문제 음원과 답변을 한 번에 녹음해 세트별 MP3로 복습합니다.</p></div><div className="rs-version-controls"><div className="rs-version-tabs" aria-label="RS 버전 선택">{VERSION_OPTIONS.map((version) => <button key={version} type="button" className={`rs-version-tab ${version === selectedVersion ? "active" : ""}`} onClick={() => selectVersion(version)} disabled={!VERSION_CONFIG[version] || isRecording} aria-pressed={version === selectedVersion} title={VERSION_CONFIG[version] ? `버전 ${version}` : `버전 ${version} 자료 준비 중`}>버전 {version}</button>)}</div><span className="rs-badge">{activeVersion.questionCount}문항 · {activeVersion.fileCount}세트</span></div></header>
     <section className="rs-card"><div className="rs-title"><div><h2>음원 준비 · 버전 {selectedVersion}</h2><p>버전 {selectedVersion}의 MP3 {activeVersion.fileCount}개를 비공개 저장소에 올리면 로그인한 다른 기기에서도 재생할 수 있습니다.</p></div><span className={`rs-status ${Object.keys(audioFiles).length === activeVersion.fileCount ? "ready" : ""}`}>{status}</span></div>
-      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple onChange={importFolder} aria-label="RS 음원 파일 선택"/><span className="rs-small">버전 {selectedVersion}의 번호가 붙은 MP3 폴더를 선택해 업로드하세요. 기존 버전 음원은 별도로 보관됩니다.</span></div>
+      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple onChange={importFolder} aria-label="RS 음원 파일 선택"/><span className="rs-small">버전 {selectedVersion}의 MP3 파일을 선택해 업로드하세요. 기존 버전 음원은 별도로 보관됩니다. 기존 버전 음원은 별도로 보관됩니다.</span></div>
     </section>
     <section className="rs-card"><div className="rs-title"><div><h2>세트 선택</h2><p>한 번 녹음하면 선택한 20문항 전체가 하나의 MP3가 됩니다.</p></div><span className="rs-badge">세트 {selectedSet} · {setQuestions.length}문항</span></div>
       <div className="rs-grid">{SETS.map((number) => <button key={number} type="button" className={`rs-set ${number === selectedSet ? "selected" : ""}`} onClick={() => selectSet(number)} disabled={isRecording}>세트 {number}<small>{audioFiles[number] ? "음원 준비됨" : "음원 없음"}</small></button>)}</div>
