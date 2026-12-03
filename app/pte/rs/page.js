@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ITEMS_V5 from "./items-v5.json";
+import ITEMS_V2 from "./items-v2.json";
+import ITEMS_V3 from "./items-v3.json";
 
 const ITEMS = [
   {
@@ -2507,6 +2509,8 @@ const ITEMS = [
 ];
 const VERSION_CONFIG = {
   1: { collection: "rs-all-24-1", fileCount: 25, questionCount: 500, audioPrefix: "RS all 24 1 - ", items: ITEMS },
+  2: { collection: "rs-all-24-2", fileCount: 25, questionCount: 500, audioPrefix: "RS all 24 2 - ", items: ITEMS_V2 },
+  3: { collection: "rs-all-24-3", fileCount: 25, questionCount: 500, audioPrefix: "RS all 24 3 - ", items: ITEMS_V3 },
   5: { collection: "rs-ff-9-0", fileCount: 21, questionCount: 420, audioPrefix: "RS FF 9.0 ", items: ITEMS_V5 }
 };
 const VERSION_OPTIONS = [1, 2, 3, 4, 5];
