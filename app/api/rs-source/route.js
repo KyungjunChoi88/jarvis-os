@@ -6,7 +6,8 @@ export const maxDuration = 30;
 
 const BUCKET = "pte-rs-source";
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const COLLECTION = "rs-all-24-1";
+const COLLECTION_LIMITS = { "rs-all-24-1": 25, "rs-ff-9-0": 21 };
+const DEFAULT_COLLECTION = "rs-all-24-1";
 const noStore = { "Cache-Control": "private, no-store" };
 const json = (data, status = 200) => Response.json(data, { status, headers: noStore });
 
@@ -35,7 +36,7 @@ async function ensureBucket(context) {
 }
 
 const encodePath = (value) => value.split("/").map(encodeURIComponent).join("/");
-const validFile = (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 25;
+const validFile = (value, collection) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= (COLLECTION_LIMITS[collection] || 0);
 
 export async function GET(request) {
   const context = await getContext();
@@ -43,23 +44,23 @@ export async function GET(request) {
   try {
     await ensureBucket(context);
     const url = new URL(request.url);
-    const collection = url.searchParams.get("collection") || COLLECTION;
-    if (collection !== COLLECTION) return json({ error: "등록되지 않은 RS 음원 세트입니다." }, 404);
+    const collection = url.searchParams.get("collection") || DEFAULT_COLLECTION;
+    if (!COLLECTION_LIMITS[collection]) return json({ error: "등록되지 않은 RS 음원 세트입니다." }, 404);
     const file = url.searchParams.get("file");
     if (!file) {
       const response = await fetch(`${context.storageUrl}/object/list/${BUCKET}`, {
         method: "POST",
         headers: { ...context.headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ prefix: `${COLLECTION}/`, limit: 100, offset: 0, sortBy: { column: "name", order: "asc" } }),
+        body: JSON.stringify({ prefix: `${collection}/`, limit: 100, offset: 0, sortBy: { column: "name", order: "asc" } }),
         cache: "no-store",
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error("온라인 RS 음원 목록을 불러오지 못했습니다.");
       const files = await response.json();
-      return json({ collection: COLLECTION, files: files.map((item) => item.name.match(/^file-(\d+)\.mp3$/i)).filter(Boolean).map((match) => Number(match[1])).filter(validFile).sort((a, b) => a - b) });
+      return json({ collection, files: files.map((item) => item.name.match(/^file-(\d+)\.mp3$/i)).filter(Boolean).map((match) => Number(match[1])).filter((file) => validFile(file, collection)).sort((a, b) => a - b) });
     }
-    if (!validFile(file)) return json({ error: "RS 음원 번호가 올바르지 않습니다." }, 400);
-    const path = encodePath(`${COLLECTION}/file-${Number(file)}.mp3`);
+    if (!validFile(file, collection)) return json({ error: "RS 음원 번호가 올바르지 않습니다." }, 400);
+    const path = encodePath(`${collection}/file-${Number(file)}.mp3`);
     const headers = { ...context.headers };
     const range = request.headers.get("range");
     if (range) headers.Range = range;
@@ -79,7 +80,7 @@ export async function POST(request) {
   if (context.error) return context.error;
   const collection = request.headers.get("x-rs-collection");
   const file = Number(request.headers.get("x-rs-file"));
-  if (collection !== COLLECTION || !validFile(file)) return json({ error: "음원 세트나 파일 번호를 확인해 주세요." }, 400);
+  if (!COLLECTION_LIMITS[collection] || !validFile(file, collection)) return json({ error: "음원 세트나 파일 번호를 확인해 주세요." }, 400);
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("audio/mpeg")) return json({ error: "MP3 파일만 업로드할 수 있습니다." }, 415);
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > MAX_FILE_BYTES) return json({ error: "음원 파일이 5MB를 넘습니다." }, 413);
@@ -87,7 +88,7 @@ export async function POST(request) {
     const data = await request.arrayBuffer();
     if (!data.byteLength || data.byteLength > MAX_FILE_BYTES) return json({ error: "MP3 파일 크기를 확인해 주세요." }, 413);
     await ensureBucket(context);
-    const path = encodePath(`${COLLECTION}/file-${file}.mp3`);
+    const path = encodePath(`${collection}/file-${file}.mp3`);
     const response = await fetch(`${context.storageUrl}/object/${BUCKET}/${path}`, {
       method: "POST",
       headers: { ...context.headers, "Content-Type": "audio/mpeg", "x-upsert": "true" },
