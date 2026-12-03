@@ -2592,8 +2592,8 @@ async function encodeMp3(blob) {
 
 const css = `
   :root{color-scheme:dark;--bg:#0b0e13;--panel:#171d26;--panel2:#10161f;--line:#2b3645;--text:#eef3f8;--muted:#9aa7b8;--blue:#6ea8ff;--green:#62d394;--red:#ff8792}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;font-weight:800}.rs-shell{max-width:1080px;margin:0 auto;padding:26px 20px 54px}.rs-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}.rs-back{color:var(--muted);text-decoration:none}.rs-top h1{margin:8px 0 2px;font-size:32px}.rs-sub{margin:0;color:var(--muted)}.rs-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:16px 0}.rs-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.rs-title h2{font-size:20px;margin:0}.rs-title p{margin:5px 0 0;color:var(--muted);font-size:14px}.rs-status{font-size:13px;color:var(--muted)}.rs-status.ready{color:var(--green)}.rs-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.rs-button{padding:9px 14px;border:1px solid var(--line);background:#202a37;color:var(--text)}.rs-button.primary{background:var(--green);border-color:var(--green);color:#10151d}.rs-button:disabled{opacity:.5;cursor:not-allowed}.rs-button.stop{background:#3a222a;color:#ffd7dc;border-color:#68414a}.rs-note{font-size:13px;color:var(--muted);margin:10px 0 0}.rs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}.rs-set{padding:13px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.rs-set.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.rs-set small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.rs-meter{height:7px;background:#25303e;border-radius:99px;overflow:hidden;margin:18px 0}.rs-meter span{display:block;height:100%;background:var(--green);transition:width .2s}.rs-live{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;font-size:18px;font-weight:800;color:var(--blue)}.rs-live.recording{color:#ff9aa3}.rs-live.done{color:var(--green)}.rs-player{width:100%;margin-top:14px}.rs-list{display:grid;gap:8px;margin-top:14px}.rs-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.rs-item b{color:var(--blue);margin-right:8px}.rs-small{font-size:13px;color:var(--muted)}.rs-badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}.rs-version-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.rs-version-tabs{display:flex;gap:6px;flex-wrap:wrap}.rs-version-tab{min-height:38px;padding:6px 11px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;font-weight:800;font-size:14px}.rs-version-tab.active{color:var(--text);border-color:var(--blue);background:#1c2b3e}.rs-version-tab:disabled:not(.active){opacity:.45;cursor:not-allowed}
-  @media(max-width:700px){.rs-shell{padding:16px 12px 36px}.rs-top{align-items:flex-start;flex-direction:column}.rs-top h1{font-size:27px}.rs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-card{padding:16px}.rs-title{display:block}.rs-badge{margin-top:9px}.rs-version-controls{align-items:flex-start}.rs-version-tabs{margin-top:10px}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;font-weight:800}.rs-shell{max-width:1080px;margin:0 auto;padding:26px 20px 54px}.rs-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}.rs-back{color:var(--muted);text-decoration:none}.rs-top h1{margin:8px 0 2px;font-size:32px}.rs-sub{margin:0;color:var(--muted)}.rs-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:16px 0}.rs-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.rs-title h2{font-size:20px;margin:0}.rs-title p{margin:5px 0 0;color:var(--muted);font-size:14px}.rs-status{font-size:13px;color:var(--muted)}.rs-status.ready{color:var(--green)}.rs-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.rs-button{padding:9px 14px;border:1px solid var(--line);background:#202a37;color:var(--text)}.rs-button.primary{background:var(--green);border-color:var(--green);color:#10151d}.rs-button:disabled{opacity:.5;cursor:not-allowed}.rs-button.stop{background:#3a222a;color:#ffd7dc;border-color:#68414a}.rs-note{font-size:13px;color:var(--muted);margin:10px 0 0}.rs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}.rs-set{padding:13px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.rs-set.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.rs-set small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.rs-meter{height:7px;background:#25303e;border-radius:99px;overflow:hidden;margin:18px 0}.rs-meter span{display:block;height:100%;background:var(--green);transition:width .2s}.rs-live{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;font-size:18px;font-weight:800;color:var(--blue)}.rs-live.recording{color:#ff9aa3}.rs-live.done{color:var(--green)}.rs-player{width:100%;margin-top:14px}.rs-list{display:grid;gap:8px;margin-top:14px}.rs-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.rs-item b{color:var(--blue);margin-right:8px}.rs-review-panel{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.rs-review-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rs-score-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.rs-score-box{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.rs-score-box strong{font-size:22px;color:var(--blue)}.rs-score-box span{font-size:13px;color:var(--muted)}.rs-review-row{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.rs-review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.rs-review-head b{color:var(--blue)}.rs-review-head span{font-size:13px;color:var(--muted)}.rs-review-words{line-height:2}.rs-word{padding:1px 2px;border:0;border-radius:4px;background:transparent;color:var(--text);font:inherit;cursor:pointer}.rs-word:hover{background:#293749}.rs-word.is-correct{color:#ff5968;background:#3a2029;font-weight:800}.rs-word:disabled{cursor:default}.rs-small{font-size:13px;color:var(--muted)}.rs-badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}.rs-version-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.rs-version-tabs{display:flex;gap:6px;flex-wrap:wrap}.rs-version-tab{min-height:38px;padding:6px 11px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;font-weight:800;font-size:14px}.rs-version-tab.active{color:var(--text);border-color:var(--blue);background:#1c2b3e}.rs-version-tab:disabled:not(.active){opacity:.45;cursor:not-allowed}
+  @media(max-width:700px){.rs-score-summary{grid-template-columns:1fr}.rs-review-panel{padding:14px}.rs-review-actions{margin-top:10px}.rs-shell{padding:16px 12px 36px}.rs-top{align-items:flex-start;flex-direction:column}.rs-top h1{font-size:27px}.rs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-card{padding:16px}.rs-title{display:block}.rs-badge{margin-top:9px}.rs-version-controls{align-items:flex-start}.rs-version-tabs{margin-top:10px}}
 `;
 
 export default function RsPage() {
@@ -2610,6 +2610,8 @@ export default function RsPage() {
   const [recordingsStatus, setRecordingsStatus] = useState("서버 녹음 목록을 확인하는 중입니다.");
   const [isUploading, setIsUploading] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
+  const [correctWords, setCorrectWords] = useState({});
+  const [scoreLoadedKey, setScoreLoadedKey] = useState("");
   const inputRef = useRef(null);
   const audioRef = useRef(null);
   const contextRef = useRef(null);
@@ -2626,6 +2628,46 @@ export default function RsPage() {
   const activeVersion = VERSION_CONFIG[selectedVersion];
   const SETS = Array.from({ length: activeVersion.fileCount }, (_, index) => index + 1);
   const setQuestions = useMemo(() => activeVersion.items.filter((item) => item.file === selectedSet).sort((a, b) => a.seq - b.seq), [activeVersion, selectedSet]);
+  const scoreKey = `jarvis-rs-score-v1:${selectedVersion}:${selectedSet}`;
+  const scoreReady = scoreLoadedKey === scoreKey;
+  const displayedCorrectWords = scoreReady ? correctWords : {};
+  const scoreRows = useMemo(() => setQuestions.map((item) => {
+    const selected = new Set(displayedCorrectWords[item.seq] || []);
+    return { item, words: item.text.trim().split(/\s+/), selected, correctCount: selected.size };
+  }), [setQuestions, displayedCorrectWords]);
+  const totalCorrectWords = scoreRows.reduce((total, row) => total + row.correctCount, 0);
+  const questionsWithThreePlus = scoreRows.filter((row) => row.correctCount >= 3).length;
+  const questionsWithFourPlus = scoreRows.filter((row) => row.correctCount >= 4).length;
+
+  useEffect(() => {
+    let saved = {};
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(scoreKey) || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) saved = parsed;
+    } catch {}
+    setCorrectWords(saved);
+    setScoreLoadedKey(scoreKey);
+  }, [scoreKey]);
+
+  useEffect(() => {
+    if (scoreLoadedKey !== scoreKey) return;
+    try { window.localStorage.setItem(scoreKey, JSON.stringify(correctWords)); } catch {}
+  }, [scoreKey, scoreLoadedKey, correctWords]);
+
+  function toggleCorrectWord(sequence, wordIndex) {
+    setCorrectWords((current) => {
+      const selected = current[sequence] || [];
+      const next = selected.includes(wordIndex)
+        ? selected.filter((index) => index !== wordIndex)
+        : [...selected, wordIndex];
+      return { ...current, [sequence]: next };
+    });
+  }
+
+  function resetCurrentScore() {
+    if (!window.confirm(`버전 ${selectedVersion} 세트 ${selectedSet}의 단어 체크를 모두 지울까요?`)) return;
+    setCorrectWords({});
+  }
 
   async function refreshSourceFiles(version = selectedVersion) {
     const config = VERSION_CONFIG[version];
@@ -2795,6 +2837,7 @@ export default function RsPage() {
           const name = `RS_V${selectedVersion}_${String(recordingSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
           setResultUrl(url);
           setResultName(name);
+          setShowAnswers(true);
           setIsUploading(true);
           setRecordingsStatus("MP3를 Google 계정의 비공개 웹 저장소에 올리는 중입니다.");
           setPhase("20문항 녹음 완료 · 웹 저장 중입니다…");
@@ -2868,6 +2911,9 @@ export default function RsPage() {
     if (isRecording || !VERSION_CONFIG[version]) return;
     setSelectedVersion(version);
     setSelectedSet(1);
+    if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
+    setResultUrl("");
+    setResultName("");
     setAudioFiles({});
     setProgress(0);
     setShowAnswers(false);
@@ -2877,6 +2923,9 @@ export default function RsPage() {
   function selectSet(number) {
     if (isRecording) return;
     setSelectedSet(number);
+    if (resultUrl.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
+    setResultUrl("");
+    setResultName("");
     setProgress(0);
     setShowAnswers(false);
     setPhase("20문항을 선택하고 녹음을 시작하세요.");
@@ -2895,7 +2944,26 @@ export default function RsPage() {
       <div className="rs-row">{!isRecording ? <button type="button" className="rs-button primary" onClick={startSession} disabled={!audioFiles[selectedSet]}>세트 {selectedSet} 녹음 시작</button> : <button type="button" className="rs-button stop" onClick={stopAndFinish}>녹음 종료하고 저장</button>}
         <span className="rs-small">완료 후 파일에는 읽어주는 음원과 내 답변이 함께 담깁니다.</span></div>
       <audio ref={audioRef} className="rs-player" controls hidden />
-      {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl.startsWith("/api/") ? `${resultUrl}&download=1` : resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">{isUploading ? "비공개 웹 저장소에 업로드 중입니다…" : recordingsStatus}</p><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "정답 목록 숨기기" : "20문항 정답 보기"}</button>{showAnswers && <div className="rs-list">{setQuestions.map((item) => <div className="rs-item" key={`${item.file}-${item.seq}`}><b>{item.seq}.</b>{item.text}</div>)}</div>}</div>}
+      {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl.startsWith("/api/") ? `${resultUrl}&download=1` : resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">{isUploading ? "비공개 웹 저장소에 업로드 중입니다…" : recordingsStatus}</p></div>}
+      <div className="rs-review-panel">
+        <div className="rs-title">
+          <div><h2>문장별 정답 체크</h2><p>녹음을 들으며 맞게 말한 단어를 눌러 주세요. 다시 누르면 표시가 해제됩니다.</p></div>
+          <div className="rs-review-actions"><span className="rs-badge">버전 {selectedVersion} · 세트 {selectedSet}</span><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "문장 숨기기" : "20문장 체크 열기"}</button></div>
+        </div>
+        {showAnswers && <>
+          <div className="rs-score-summary" aria-live="polite">
+            <div className="rs-score-box"><strong>{totalCorrectWords}</strong><span>맞은 단어 총합</span></div>
+            <div className="rs-score-box"><strong>{questionsWithThreePlus} / 20</strong><span>3개 이상 맞힌 문제</span></div>
+            <div className="rs-score-box"><strong>{questionsWithFourPlus} / 20</strong><span>4개 이상 맞힌 문제</span></div>
+          </div>
+          <div className="rs-list rs-review-list">{scoreRows.map((row) => <div className="rs-review-row" key={row.item.seq}>
+            <div className="rs-review-head"><b>문항 {row.item.seq}</b><span>{row.correctCount}개</span></div>
+            <div className="rs-review-words">{row.words.map((word, wordIndex) => <span key={wordIndex}>{wordIndex > 0 ? " " : ""}<button type="button" className={`rs-word ${row.selected.has(wordIndex) ? "is-correct" : ""}`} aria-pressed={row.selected.has(wordIndex)} disabled={!scoreReady} title={row.selected.has(wordIndex) ? "정답 표시 해제" : "맞게 말한 단어로 표시"} onClick={() => toggleCorrectWord(row.item.seq, wordIndex)}>{word}</button></span>)}</div>
+          </div>)}</div>
+          <p className="rs-small">체크 내용은 이 브라우저에 자동 저장됩니다. 새 녹음을 다시 채점하려면 체크 초기화를 눌러 주세요.</p>
+          <button type="button" className="rs-button" onClick={resetCurrentScore}>체크 초기화</button>
+        </>}
+      </div>
     </section>
     <section className="rs-card"><div className="rs-title"><div><h2>웹에 저장된 녹음</h2><p>같은 Google 계정으로 로그인하면 다른 기기에서도 재생할 수 있습니다.</p></div><button type="button" className="rs-button" onClick={refreshRecordings}>목록 새로고침</button></div><p className="rs-note">{recordingsStatus}</p>{recordingsStatus.includes("Google 로그인") && <a className="rs-button" href="/api/auth/signin?callbackUrl=%2Fpte%2Frs" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Google 로그인</a>}{recordings.length === 0 ? <p className="rs-note">아직 저장된 녹음이 없습니다.</p> : <div className="rs-list">{recordings.map((entry) => <div className="rs-item" key={entry.id}><div className="rs-title"><b>버전 {entry.version || 1} · 세트 {entry.set} · {displayDate(entry.date)}</b><button type="button" className="rs-button" onClick={() => deleteRecording(entry.id)}>삭제</button></div><audio className="rs-player" controls preload="none" src={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}`} /><div className="rs-row"><a className="rs-button" href={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}&download=1`} download={`RS_V${entry.version || 1}_${String(entry.set).padStart(2, "0")}_${displayDate(entry.date)}.mp3`} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a><span className="rs-small">{entry.size ? `${(entry.size / 1024 / 1024).toFixed(2)} MB` : ""}</span></div></div>)}</div>}</section>
     <p className="rs-note">헤드셋 사용을 권장합니다. 원본 음원과 녹음 MP3는 모두 비공개 온라인 저장소에 저장되며, Google 로그인 후 다른 기기에서도 사용할 수 있습니다.</p>
