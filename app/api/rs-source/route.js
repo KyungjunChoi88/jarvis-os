@@ -6,7 +6,7 @@ export const maxDuration = 30;
 
 const BUCKET = "pte-rs-source";
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const COLLECTION_LIMITS = { "rs-all-24-1": 25, "rs-ff-9-0": 21 };
+const COLLECTION_LIMITS = { "rs-all-24-1": 25, "rs-all-24-2": 25, "rs-all-24-3": 25, "rs-ff-9-0": 21 };
 const DEFAULT_COLLECTION = "rs-all-24-1";
 const noStore = { "Cache-Control": "private, no-store" };
 const json = (data, status = 200) => Response.json(data, { status, headers: noStore });
