@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import ITEMS_V5 from "./items-v5.json";
 
 const ITEMS = [
   {
@@ -2504,7 +2505,11 @@ const ITEMS = [
     "text": "You can get to the college by bus, train or car."
   }
 ];
-const SETS = Array.from({ length: 25 }, (_, index) => index + 1);
+const VERSION_CONFIG = {
+  1: { collection: "rs-all-24-1", fileCount: 25, questionCount: 500, audioPrefix: "RS all 24 1 - ", items: ITEMS },
+  5: { collection: "rs-ff-9-0", fileCount: 21, questionCount: 420, audioPrefix: "RS FF 9.0 ", items: ITEMS_V5 }
+};
+const VERSION_OPTIONS = [1, 2, 3, 4, 5];
 const DB_NAME = "jarvis-rs-audio-v1";
 const STORE_NAME = "audio";
 
@@ -2583,12 +2588,13 @@ async function encodeMp3(blob) {
 
 const css = `
   :root{color-scheme:dark;--bg:#0b0e13;--panel:#171d26;--panel2:#10161f;--line:#2b3645;--text:#eef3f8;--muted:#9aa7b8;--blue:#6ea8ff;--green:#62d394;--red:#ff8792}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;font-weight:800}.rs-shell{max-width:1080px;margin:0 auto;padding:26px 20px 54px}.rs-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}.rs-back{color:var(--muted);text-decoration:none}.rs-top h1{margin:8px 0 2px;font-size:32px}.rs-sub{margin:0;color:var(--muted)}.rs-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:16px 0}.rs-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.rs-title h2{font-size:20px;margin:0}.rs-title p{margin:5px 0 0;color:var(--muted);font-size:14px}.rs-status{font-size:13px;color:var(--muted)}.rs-status.ready{color:var(--green)}.rs-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.rs-button{padding:9px 14px;border:1px solid var(--line);background:#202a37;color:var(--text)}.rs-button.primary{background:var(--green);border-color:var(--green);color:#10151d}.rs-button:disabled{opacity:.5;cursor:not-allowed}.rs-button.stop{background:#3a222a;color:#ffd7dc;border-color:#68414a}.rs-note{font-size:13px;color:var(--muted);margin:10px 0 0}.rs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}.rs-set{padding:13px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.rs-set.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.rs-set small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.rs-meter{height:7px;background:#25303e;border-radius:99px;overflow:hidden;margin:18px 0}.rs-meter span{display:block;height:100%;background:var(--green);transition:width .2s}.rs-live{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;font-size:18px;font-weight:800;color:var(--blue)}.rs-live.recording{color:#ff9aa3}.rs-live.done{color:var(--green)}.rs-player{width:100%;margin-top:14px}.rs-list{display:grid;gap:8px;margin-top:14px}.rs-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.rs-item b{color:var(--blue);margin-right:8px}.rs-small{font-size:13px;color:var(--muted)}.rs-badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}
-  @media(max-width:700px){.rs-shell{padding:16px 12px 36px}.rs-top{align-items:flex-start;flex-direction:column}.rs-top h1{font-size:27px}.rs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-card{padding:16px}.rs-title{display:block}.rs-badge{margin-top:9px}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;font-weight:800}.rs-shell{max-width:1080px;margin:0 auto;padding:26px 20px 54px}.rs-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}.rs-back{color:var(--muted);text-decoration:none}.rs-top h1{margin:8px 0 2px;font-size:32px}.rs-sub{margin:0;color:var(--muted)}.rs-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:16px 0}.rs-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.rs-title h2{font-size:20px;margin:0}.rs-title p{margin:5px 0 0;color:var(--muted);font-size:14px}.rs-status{font-size:13px;color:var(--muted)}.rs-status.ready{color:var(--green)}.rs-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.rs-button{padding:9px 14px;border:1px solid var(--line);background:#202a37;color:var(--text)}.rs-button.primary{background:var(--green);border-color:var(--green);color:#10151d}.rs-button:disabled{opacity:.5;cursor:not-allowed}.rs-button.stop{background:#3a222a;color:#ffd7dc;border-color:#68414a}.rs-note{font-size:13px;color:var(--muted);margin:10px 0 0}.rs-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}.rs-set{padding:13px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.rs-set.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}.rs-set small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.rs-meter{height:7px;background:#25303e;border-radius:99px;overflow:hidden;margin:18px 0}.rs-meter span{display:block;height:100%;background:var(--green);transition:width .2s}.rs-live{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;font-size:18px;font-weight:800;color:var(--blue)}.rs-live.recording{color:#ff9aa3}.rs-live.done{color:var(--green)}.rs-player{width:100%;margin-top:14px}.rs-list{display:grid;gap:8px;margin-top:14px}.rs-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.rs-item b{color:var(--blue);margin-right:8px}.rs-small{font-size:13px;color:var(--muted)}.rs-badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:13px}.rs-version-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.rs-version-tabs{display:flex;gap:6px;flex-wrap:wrap}.rs-version-tab{min-height:38px;padding:6px 11px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;font-weight:800;font-size:14px}.rs-version-tab.active{color:var(--text);border-color:var(--blue);background:#1c2b3e}.rs-version-tab:disabled:not(.active){opacity:.45;cursor:not-allowed}
+  @media(max-width:700px){.rs-shell{padding:16px 12px 36px}.rs-top{align-items:flex-start;flex-direction:column}.rs-top h1{font-size:27px}.rs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rs-card{padding:16px}.rs-title{display:block}.rs-badge{margin-top:9px}.rs-version-controls{align-items:flex-start}.rs-version-tabs{margin-top:10px}}
 `;
 
 export default function RsPage() {
   const [audioFiles, setAudioFiles] = useState({});
+  const [selectedVersion, setSelectedVersion] = useState(1);
   const [selectedSet, setSelectedSet] = useState(1);
   const [status, setStatus] = useState("온라인 음원 저장소를 확인하는 중입니다.");
   const [phase, setPhase] = useState("20문항을 선택하고 녹음을 시작하세요.");
@@ -2613,17 +2619,20 @@ export default function RsPage() {
   const mixRef = useRef(null);
   const sourceUrlRef = useRef("");
   const runRef = useRef(false);
-  const setQuestions = useMemo(() => ITEMS.filter((item) => item.file === selectedSet).sort((a, b) => a.seq - b.seq), [selectedSet]);
+  const activeVersion = VERSION_CONFIG[selectedVersion];
+  const SETS = Array.from({ length: activeVersion.fileCount }, (_, index) => index + 1);
+  const setQuestions = useMemo(() => activeVersion.items.filter((item) => item.file === selectedSet).sort((a, b) => a.seq - b.seq), [activeVersion, selectedSet]);
 
-  async function refreshSourceFiles() {
+  async function refreshSourceFiles(version = selectedVersion) {
+    const config = VERSION_CONFIG[version];
     try {
-      const response = await fetch("/api/rs-source?collection=rs-all-24-1", { cache: "no-store" });
+      const response = await fetch(`/api/rs-source?collection=${encodeURIComponent(config.collection)}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "온라인 음원 목록을 불러오지 못했습니다.");
-      const map = Object.fromEntries((data.files || []).map((file) => [file, { file, name: `RS all 24 1 - ${file}.mp3` }]));
+      const map = Object.fromEntries((data.files || []).map((file) => [file, { file, name: `${config.audioPrefix}${file}.mp3` }]));
       setAudioFiles(map);
       const count = Object.keys(map).length;
-      setStatus(count === 25 ? "25개 음원이 온라인 저장소에 준비됐습니다. 다른 기기에서도 재생할 수 있습니다." : `${count}/25개 음원이 온라인 저장소에 있습니다. 음원 폴더를 업로드해 주세요.`);
+      setStatus(count === config.fileCount ? `${config.fileCount}개 음원이 준비됐습니다. 다른 기기에서도 재생할 수 있습니다.` : `${count}/${config.fileCount}개 음원이 있습니다. 버전 ${version} 음원 폴더를 업로드해 주세요.`);
     } catch (error) {
       setStatus(error.message || "Google 로그인 후 온라인 음원을 불러올 수 있습니다.");
     }
@@ -2665,7 +2674,6 @@ export default function RsPage() {
 
   useEffect(() => {
     refreshRecordings();
-    refreshSourceFiles();
     return () => {
       runRef.current = false;
       if (audioRef.current) audioRef.current.pause();
@@ -2676,17 +2684,22 @@ export default function RsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    setAudioFiles({});
+    refreshSourceFiles(selectedVersion);
+  }, [selectedVersion]);
+
   async function importFolder(event) {
     const files = Array.from(event.target.files || []);
     const records = [];
     for (const file of files) {
-      const match = file.name.match(/-\s*(\d+)\.mp3$/i);
+      const match = file.name.match(/(?:-|\\s)(\\d+)\\.mp3$/i);
       if (!match) continue;
       const fileNumber = Number(match[1]);
-      if (fileNumber >= 1 && fileNumber <= 25) records.push({ id: `set-${fileNumber}`, file: fileNumber, name: file.name, blob: file });
+      if (fileNumber >= 1 && fileNumber <= activeVersion.fileCount) records.push({ id: `set-${fileNumber}`, file: fileNumber, name: file.name, blob: file });
     }
     if (!records.length) {
-      setStatus("폴더에서 ‘RS all 24 1 - 1.mp3’ 형식의 파일을 찾지 못했습니다.");
+      setStatus(`버전 ${selectedVersion} 폴더에서 번호가 있는 MP3 파일을 찾지 못했습니다.`);
       return;
     }
     try {
@@ -2694,15 +2707,15 @@ export default function RsPage() {
       for (const record of records.sort((a, b) => a.file - b.file)) {
         const response = await fetch("/api/rs-source", {
           method: "POST",
-          headers: { "Content-Type": "audio/mpeg", "x-rs-collection": "rs-all-24-1", "x-rs-file": String(record.file) },
+          headers: { "Content-Type": "audio/mpeg", "x-rs-collection": activeVersion.collection, "x-rs-file": String(record.file) },
           body: record.blob
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || `음원 ${record.file}번 업로드에 실패했습니다.`);
         uploaded += 1;
-        setStatus(`${uploaded}/${records.length}개 음원을 온라인 저장소에 업로드했습니다.`);
+        setStatus(`${uploaded}/${records.length}개 음원을 버전 ${selectedVersion} 온라인 저장소에 업로드했습니다.`);
       }
-      await refreshSourceFiles();
+      await refreshSourceFiles(selectedVersion);
     } catch (error) {
       setStatus(`온라인 음원 업로드 실패: ${error.message || "로그인 상태와 인터넷 연결을 확인해 주세요."}`);
     }
@@ -2775,7 +2788,7 @@ export default function RsPage() {
           const mixedBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
           const mp3 = await encodeMp3(mixedBlob);
           const url = URL.createObjectURL(mp3);
-          const name = `RS_${String(recordingSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
+          const name = `RS_V${selectedVersion}_${String(recordingSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
           setResultUrl(url);
           setResultName(name);
           setIsUploading(true);
@@ -2784,7 +2797,7 @@ export default function RsPage() {
           try {
             const upload = await fetch("/api/rs-recordings", {
               method: "POST",
-              headers: { "Content-Type": "audio/mpeg", "x-rs-set": String(recordingSet) },
+              headers: { "Content-Type": "audio/mpeg", "x-rs-set": String(recordingSet), "x-rs-version": String(selectedVersion) },
               body: mp3
             });
             const payload = await upload.json().catch(() => ({}));
@@ -2822,7 +2835,7 @@ export default function RsPage() {
       recorderRef.current = recorder;
       recorder.start(1000);
       if (sourceUrlRef.current) URL.revokeObjectURL(sourceUrlRef.current);
-      sourceUrlRef.current = `/api/rs-source?collection=rs-all-24-1&file=${selectedSet}`;
+      sourceUrlRef.current = `/api/rs-source?collection=${encodeURIComponent(activeVersion.collection)}&file=${selectedSet}`;
       audio.src = sourceUrlRef.current;
       audio.currentTime = 0;
       audio.onended = () => {
@@ -2847,6 +2860,16 @@ export default function RsPage() {
     }
   }
 
+  function selectVersion(version) {
+    if (isRecording || !VERSION_CONFIG[version]) return;
+    setSelectedVersion(version);
+    setSelectedSet(1);
+    setAudioFiles({});
+    setProgress(0);
+    setShowAnswers(false);
+    setPhase("버전을 선택했습니다. 세트를 고르고 연습을 시작하세요.");
+  }
+
   function selectSet(number) {
     if (isRecording) return;
     setSelectedSet(number);
@@ -2856,9 +2879,9 @@ export default function RsPage() {
   }
 
   return <main className="rs-shell"><style>{css}</style>
-    <header className="rs-top"><div><a className="rs-back" href="/">← Jarvis 홈</a><h1>Repeat Sentence</h1><p className="rs-sub">문제 음원과 답변을 한 번에 녹음해 세트별 MP3로 복습합니다.</p></div><span className="rs-badge">500문항 · 25세트</span></header>
-    <section className="rs-card"><div className="rs-title"><div><h2>음원 준비</h2><p>원본 MP3 25개를 비공개 온라인 저장소에 올리면 로그인한 다른 기기에서도 재생할 수 있습니다.</p></div><span className={`rs-status ${Object.keys(audioFiles).length === 25 ? "ready" : ""}`}>{status}</span></div>
-      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple webkitdirectory="" directory="" onChange={importFolder} aria-label="RS 음원 폴더 선택"/><span className="rs-small">“RS all 24 1 - 번호.mp3” 형식의 파일이 들어 있는 폴더를 선택해 업로드하세요. 로그인한 계정에서만 재생됩니다.</span></div>
+    <header className="rs-top"><div><a className="rs-back" href="/">← Jarvis 홈</a><h1>Repeat Sentence</h1><p className="rs-sub">문제 음원과 답변을 한 번에 녹음해 세트별 MP3로 복습합니다.</p></div><div className="rs-version-controls"><div className="rs-version-tabs" aria-label="RS 버전 선택">{VERSION_OPTIONS.map((version) => <button key={version} type="button" className={`rs-version-tab ${version === selectedVersion ? "active" : ""}`} onClick={() => selectVersion(version)} disabled={!VERSION_CONFIG[version] || isRecording} aria-pressed={version === selectedVersion} title={VERSION_CONFIG[version] ? `버전 ${version}` : `버전 ${version} 자료 준비 중`}>버전 {version}</button>)}</div><span className="rs-badge">{activeVersion.questionCount}문항 · {activeVersion.fileCount}세트</span></div></header>
+    <section className="rs-card"><div className="rs-title"><div><h2>음원 준비 · 버전 {selectedVersion}</h2><p>버전 {selectedVersion}의 MP3 {activeVersion.fileCount}개를 비공개 저장소에 올리면 로그인한 다른 기기에서도 재생할 수 있습니다.</p></div><span className={`rs-status ${Object.keys(audioFiles).length === activeVersion.fileCount ? "ready" : ""}`}>{status}</span></div>
+      <div className="rs-row"><input ref={inputRef} type="file" accept="audio/mpeg,.mp3" multiple webkitdirectory="" directory="" onChange={importFolder} aria-label="RS 음원 폴더 선택"/><span className="rs-small">버전 {selectedVersion}의 번호가 붙은 MP3 폴더를 선택해 업로드하세요. 기존 버전 음원은 별도로 보관됩니다.</span></div>
     </section>
     <section className="rs-card"><div className="rs-title"><div><h2>세트 선택</h2><p>한 번 녹음하면 선택한 20문항 전체가 하나의 MP3가 됩니다.</p></div><span className="rs-badge">세트 {selectedSet} · {setQuestions.length}문항</span></div>
       <div className="rs-grid">{SETS.map((number) => <button key={number} type="button" className={`rs-set ${number === selectedSet ? "selected" : ""}`} onClick={() => selectSet(number)} disabled={isRecording}>세트 {number}<small>{audioFiles[number] ? "음원 준비됨" : "음원 없음"}</small></button>)}</div>
@@ -2870,7 +2893,7 @@ export default function RsPage() {
       <audio ref={audioRef} className="rs-player" controls hidden />
       {resultUrl && <div className="rs-card" style={{ marginTop: 18, marginBottom: 0 }}><div className="rs-title"><div><h2>세트 녹음 완료</h2><p>{resultName}</p></div><a className="rs-button primary" href={resultUrl.startsWith("/api/") ? `${resultUrl}&download=1` : resultUrl} download={resultName} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a></div><audio className="rs-player" controls src={resultUrl} /><p className="rs-note">{isUploading ? "비공개 웹 저장소에 업로드 중입니다…" : recordingsStatus}</p><button type="button" className="rs-button" onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? "정답 목록 숨기기" : "20문항 정답 보기"}</button>{showAnswers && <div className="rs-list">{setQuestions.map((item) => <div className="rs-item" key={`${item.file}-${item.seq}`}><b>{item.seq}.</b>{item.text}</div>)}</div>}</div>}
     </section>
-    <section className="rs-card"><div className="rs-title"><div><h2>웹에 저장된 녹음</h2><p>같은 Google 계정으로 로그인하면 다른 기기에서도 재생할 수 있습니다.</p></div><button type="button" className="rs-button" onClick={refreshRecordings}>목록 새로고침</button></div><p className="rs-note">{recordingsStatus}</p>{recordingsStatus.includes("Google 로그인") && <a className="rs-button" href="/api/auth/signin?callbackUrl=%2Fpte%2Frs" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Google 로그인</a>}{recordings.length === 0 ? <p className="rs-note">아직 저장된 녹음이 없습니다.</p> : <div className="rs-list">{recordings.map((entry) => <div className="rs-item" key={entry.id}><div className="rs-title"><b>세트 {entry.set} · {displayDate(entry.date)}</b><button type="button" className="rs-button" onClick={() => deleteRecording(entry.id)}>삭제</button></div><audio className="rs-player" controls preload="none" src={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}`} /><div className="rs-row"><a className="rs-button" href={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}&download=1`} download={`RS_${String(entry.set).padStart(2, "0")}_${displayDate(entry.date)}.mp3`} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a><span className="rs-small">{entry.size ? `${(entry.size / 1024 / 1024).toFixed(2)} MB` : ""}</span></div></div>)}</div>}</section>
+    <section className="rs-card"><div className="rs-title"><div><h2>웹에 저장된 녹음</h2><p>같은 Google 계정으로 로그인하면 다른 기기에서도 재생할 수 있습니다.</p></div><button type="button" className="rs-button" onClick={refreshRecordings}>목록 새로고침</button></div><p className="rs-note">{recordingsStatus}</p>{recordingsStatus.includes("Google 로그인") && <a className="rs-button" href="/api/auth/signin?callbackUrl=%2Fpte%2Frs" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>Google 로그인</a>}{recordings.length === 0 ? <p className="rs-note">아직 저장된 녹음이 없습니다.</p> : <div className="rs-list">{recordings.map((entry) => <div className="rs-item" key={entry.id}><div className="rs-title"><b>버전 {entry.version || 1} · 세트 {entry.set} · {displayDate(entry.date)}</b><button type="button" className="rs-button" onClick={() => deleteRecording(entry.id)}>삭제</button></div><audio className="rs-player" controls preload="none" src={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}`} /><div className="rs-row"><a className="rs-button" href={`/api/rs-recordings?id=${encodeURIComponent(entry.id)}&download=1`} download={`RS_V${entry.version || 1}_${String(entry.set).padStart(2, "0")}_${displayDate(entry.date)}.mp3`} style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>MP3 다운로드</a><span className="rs-small">{entry.size ? `${(entry.size / 1024 / 1024).toFixed(2)} MB` : ""}</span></div></div>)}</div>}</section>
     <p className="rs-note">헤드셋 사용을 권장합니다. 원본 음원과 녹음 MP3는 모두 비공개 온라인 저장소에 저장되며, Google 로그인 후 다른 기기에서도 사용할 수 있습니다.</p>
   </main>;
 }
