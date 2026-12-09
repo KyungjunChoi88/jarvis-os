@@ -29,7 +29,15 @@ async function ensureBucket(context) {
   const headers = { ...context.headers, "Content-Type": "application/json" };
   const check = await fetch(`${context.storageUrl}/bucket/${BUCKET}`, { headers: context.headers, cache: "no-store", signal: AbortSignal.timeout(10000) });
   if (check.ok) return;
-  if (check.status !== 404) throw new Error("녹음 저장소를 확인하지 못했습니다.");
+  const checkDetails = await check.clone().json().catch(() => ({}));
+  const missingBucket = check.status === 404 || (
+    check.status === 400 &&
+    (checkDetails.code === "NoSuchBucket" ||
+      checkDetails.error === "Bucket not found" ||
+      checkDetails.message === "Bucket not found" ||
+      JSON.stringify(checkDetails).includes("NoSuchBucket"))
+  );
+  if (!missingBucket) throw new Error("녹음 저장소를 확인하지 못했습니다.");
   const create = await fetch(`${context.storageUrl}/bucket`, {
     method: "POST",
     headers,
