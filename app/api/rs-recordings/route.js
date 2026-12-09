@@ -41,7 +41,7 @@ async function ensureBucket(context) {
 }
 
 const encodePath = (value) => value.split("/").map(encodeURIComponent).join("/");
-const validId = (value) => typeof value === "string" && /^rs-(?:v[15]-)?set-(?:[1-9]|1[0-9]|2[0-5])-\d{8}-[0-9a-f-]{36}\.mp3$/i.test(value);
+const validId = (value) => typeof value === "string" && /^rs-(?:v[1235]-)?set-(?:[1-9]|1[0-9]|2[0-5])-\d{8}-[0-9a-f-]{36}\.mp3$/i.test(value);
 
 async function listFiles(context) {
   const response = await fetch(`${context.storageUrl}/object/list/${BUCKET}`, {
@@ -54,7 +54,7 @@ async function listFiles(context) {
   if (!response.ok) throw new Error("저장된 녹음 목록을 불러오지 못했습니다.");
   const files = await response.json();
   return files.filter((file) => validId(file.name)).map((file) => {
-    const match = file.name.match(/^rs-(?:v([15])-)?set-(\d+)-(\d{8})-/i);
+    const match = file.name.match(/^rs-(?:v([1235])-)?set-(\d+)-(\d{8})-/i);
     return { id: file.name, version: Number(match?.[1] || 1), set: Number(match?.[2] || 0), date: match?.[3] || "", size: Number(file.metadata?.size || 0), created_at: file.created_at || null };
   });
 }
@@ -95,7 +95,7 @@ export async function POST(request) {
   if (context.error) return context.error;
   const setNumber = Number(request.headers.get("x-rs-set"));
   const version = Number(request.headers.get("x-rs-version") || 1);
-  const maxSet = version === 5 ? 21 : version === 1 ? 25 : 0;
+  const maxSet = version === 5 ? 21 : [1, 2, 3].includes(version) ? 25 : 0;
   if (!Number.isInteger(setNumber) || setNumber < 1 || setNumber > maxSet) return json({ error: "RS 버전과 세트 번호를 확인해 주세요." }, 400);
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > MAX_FILE_BYTES) return json({ error: "파일이 4MB를 넘습니다." }, 413);
