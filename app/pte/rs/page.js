@@ -2565,7 +2565,7 @@ async function encodeMp3(blob) {
   try {
     const buffer = await context.decodeAudioData(await blob.arrayBuffer());
     const sampleRate = buffer.sampleRate;
-    const encoder = new lame.Mp3Encoder(1, sampleRate, 128);
+    const encoder = new lame.Mp3Encoder(1, sampleRate, 96);
     const mono = new Float32Array(buffer.length);
     const left = buffer.getChannelData(0);
     const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null;
@@ -2584,7 +2584,7 @@ async function encodeMp3(blob) {
     }
     const tail = encoder.flush();
     if (tail.length) parts.push(new Uint8Array(tail));
-    return new Blob(parts, { type: "audio/mpeg" });
+    return { blob: new Blob(parts, { type: "audio/mpeg" }), duration: buffer.duration };
   } finally {
     await context.close();
   }
@@ -2828,16 +2828,23 @@ export default function RsPage() {
       const recorder = new MediaRecorder(mix.stream, mimeType ? { mimeType } : undefined);
       const chunks = [];
       const recordingSet = selectedSet;
+      let expectedDuration = 0;
       recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       recorder.onstop = async () => {
         try {
           const mixedBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-          const mp3 = await encodeMp3(mixedBlob);
+          const encoded = await encodeMp3(mixedBlob);
+          const mp3 = encoded.blob;
           const url = URL.createObjectURL(mp3);
           const name = `RS_V${selectedVersion}_${String(recordingSet).padStart(2, "0")}_${new Date().toISOString().slice(0, 10)}.mp3`;
           setResultUrl(url);
           setResultName(name);
           setShowAnswers(true);
+          if (expectedDuration > 0 && encoded.duration < expectedDuration * 0.85) {
+            setRecordingsStatus(`녹음 길이(${Math.round(encoded.duration)}초)가 원본 음원(${Math.round(expectedDuration)}초)보다 너무 짧아 웹 저장을 건너뛰었습니다. MP3를 다운로드한 뒤 다시 녹음해 주세요.`);
+            setPhase("녹음 파일이 너무 짧아 저장하지 않았습니다. 아래 MP3 길이를 확인해 주세요.");
+            return;
+          }
           setIsUploading(true);
           setRecordingsStatus("MP3를 Google 계정의 비공개 웹 저장소에 올리는 중입니다.");
           setPhase("20문항 녹음 완료 · 웹 저장 중입니다…");
@@ -2880,13 +2887,15 @@ export default function RsPage() {
         }
       };
       recorderRef.current = recorder;
-      recorder.start(1000);
+      // A single finalized recording avoids truncated decoding of fragmented WebM timeslice chunks.
+      recorder.start();
       if (sourceUrlRef.current) URL.revokeObjectURL(sourceUrlRef.current);
       sourceUrlRef.current = `/api/rs-source?collection=${encodeURIComponent(activeVersion.collection)}&file=${selectedSet}`;
       audio.src = sourceUrlRef.current;
       audio.currentTime = 0;
       audio.onended = () => {
         if (!runRef.current) return;
+        expectedDuration = Number.isFinite(audio.duration) ? audio.duration : 0;
         setProgress(100);
         setPhase("20문항 완료. MP3를 만드는 중입니다…");
         stopAndFinish();
